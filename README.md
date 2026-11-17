@@ -39,8 +39,8 @@ The data file is read with a relative path, so the app runs from any location as
 ### 1. Get the code
 
 ```bash
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/kanyakornju/product-comparison-dashboard
+cd product-comparison-dashboard
 ```
 
 ### 2. Create a virtual environment
@@ -108,7 +108,7 @@ I had not built a Python dashboard before, so I used AI tools and online resourc
 
 ### Choosing the framework
 
-I used Gemini, Claude and ChatGPT, together with Google, Reddit and YouTube, to compare Python dashboard libraries.
+I used Gemini, Claude and ChatGPT, together with Google, and YouTube, to compare Python dashboard libraries.
 I chose Shiny for Python because its reactive model is the same as Shiny for R, which I want to learn next.
 
 ### Designing
