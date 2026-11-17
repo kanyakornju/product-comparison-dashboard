@@ -161,7 +161,7 @@ def server(input, output, session):
             for t in result["results"]
             ])
         return ui.div(
-            ui.p(f"Highest mean Overall_Liking: {result['best']} "
+            ui.p(f"Highest mean Overall Liking: {result['best']} "
                  f"(mean {result['best_mean']:.2f})."),
             ui.h3(ui.span(text, class_=f"badge {text_bg}")), #show superior
             ui.p("Paired one-tailed t-tests, best product vs each other product "
