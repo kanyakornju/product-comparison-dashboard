@@ -14,17 +14,126 @@ INTENT_RANGE = (int(df["Purchase_Intent"].min()), int(df["Purchase_Intent"].max(
 
 CARD_HEIGHT = "610px"  # fix card size
 PLOT_HEIGHT = "330px"
-BLUE, RED = "#0051e8", "#810000"
-BAR_COLOURS = ["#4183ff", "#003fb4", "#001845"]
+PURPLE, PURPLE_LIGHT, YELLOW = "#45256A","#6b3fa0", "#FEB835"
+BAR_COLOURS = ["#8769AB", "#45256A", "#1B0634"]
+BAR_COLOURS2 = ["#FFDA96", "#FEB835", "#915E01"]
 PRODUCT_COLOURS = dict(zip(PRODUCTS, BAR_COLOURS))
+PRODUCT_COLOURS2 = dict(zip(PRODUCTS, BAR_COLOURS2))
 MEASURE_LABELS = {"Overall_Liking": "Overall Liking","Purchase_Intent": "Purchase Intent"}
 
-CSS = """
-.card-note { font-size: 0.85rem; color: #555; margin-bottom: 0.25rem; }
-.empty-note { padding: 1rem; margin: 1rem 0; border-left: 4px solid #e08e45;
-              background: #fdf3e9; font-size: 1.05rem; }
-.scroll-area { overflow: auto; height: 100%; }
+CSS = f"""
+body {{
+    background-color: {PURPLE}; 
+    padding-top: 1.25rem;       
+}}
+.card-note {{ font-size: 0.90rem; color: #555; margin-bottom: 0.25rem; }}
+.empty-note {{ padding: 1rem; margin: 1rem 0; border-left: 4px solid #636363;
+              background: #e3e3e3; font-size: 1.05rem; }}
+.scroll-area {{ overflow: auto; height: 100%; }}
+.filter-card .control-label {{
+    font-weight: 600;
+}}
+
 """
+
+SLIDER_CSS = f"""
+
+.irs--shiny .irs-bar {{
+    background: {PURPLE} ;
+    border-top: 1px solid {PURPLE} ;
+    border-bottom: 1px solid {PURPLE} ;
+}}
+.irs--shiny .irs-handle,
+.irs--shiny .irs-handle:hover,
+.irs--shiny .irs-handle:active,
+.irs--shiny .irs-handle:focus,
+.irs--shiny .irs-handle.state_hover,
+.irs--shiny .irs-handle.state_active,
+.irs--shiny .irs-handle.state_hover:hover,
+.irs--shiny .irs-handle.type_last,
+.irs--shiny .irs-handle.type_last.state_hover {{
+    background-color: {PURPLE} ;
+    background: {PURPLE} ;
+    border-color: {PURPLE} ;
+    box-shadow: 0 0 0 3px rgba(69, 37, 106, 0.25) ;
+}}
+.irs--shiny .irs-from,
+.irs--shiny .irs-to,
+.irs--shiny .irs-single,
+.irs--shiny .irs-min,
+.irs--shiny .irs-max {{
+    background-color: {PURPLE} ;
+    color: white ;
+}}
+.irs--shiny .irs-from:before,
+.irs--shiny .irs-to:before,
+.irs--shiny .irs-single:before {{
+    border-top-color: {PURPLE} ;
+}}
+"""
+
+RADIO_CSS = """
+:root {
+    --bs-primary: #45256A;
+    --bs-primary-rgb: 69, 37, 106;
+}
+
+input[type="radio"].form-check-input:checked,
+input[type="checkbox"].form-check-input:checked,
+.shiny-input-container input[type="radio"]:checked {
+    background-color: #45256A ;
+    border-color: #45256A ;
+}
+
+.form-check-input:focus {
+    border-color: #45256A ;
+    box-shadow: 0 0 0 0.25rem rgba(69, 37, 106, 0.35) ;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+    accent-color: #45256A;
+}
+"""
+
+TABLE_CSS = """
+.descriptor-wrap table { table-layout: fixed; width: 100%; }
+.descriptor-wrap th:first-child,
+.descriptor-wrap td:first-child { width: 30%; }
+.descriptor-wrap td { text-align: center; }
+.descriptor-wrap th { text-align: left; }
+"""
+
+SELECTIZE_CSS = """
+.selectize-control.multi .selectize-input.focus,
+.selectize-input.focus {
+    border-color: #45256A;
+    box-shadow: 0 0 0 0.25rem rgba(69, 37, 106, 0.25);
+}
+
+.selectize-control.multi .selectize-input > div.active {
+    background: #45256A;
+    color: white;
+}
+
+.selectize-control.multi .selectize-input > div {
+    background: #e6dff0;
+    color: #45256A;
+}
+
+.selectize-dropdown .active,
+.selectize-dropdown .option:hover,
+.selectize-dropdown .active:not(.selected) {
+    background-color: #e6dff0;
+    color: #45256A;
+}
+.selectize-dropdown .selected,
+.selectize-dropdown .active.selected {
+    background-color: #45256A;
+    color: white;
+}
+"""
+
 
 def empty_figure(message=a.EMPTY_MSG):
     fig, ax = plt.subplots()
@@ -37,17 +146,18 @@ def empty_note(message=a.EMPTY_MSG):
     return ui.div(message, class_="empty-note")
 
 def format_p(p):
-    """show very small p-values as < 0.0001 instead of 0.0000."""
+    """show small p-values as < 0.0001 instead of 0.0000."""
     if pd.isna(p):
         return "n/a"
     return "< 0.0001" if p < 0.0001 else f"{p:.4f}"
 
 filter_top = ui.card(
     ui.layout_columns(
-        ui.input_selectize(id = "products", label = "Product", choices=PRODUCTS, selected=PRODUCTS, multiple = True),
+        ui.input_selectize(id = "products", label = "Product", choices=PRODUCTS, selected=PRODUCTS, multiple = True, options={"dropdownParent": "body"}),
         ui.input_slider(id = "liking", label = "Overall Liking Score", min = LIKING_RANGE[0], max = LIKING_RANGE[1], value = LIKING_RANGE, step = 1),
         ui.input_slider(id = "intent", label = "Purchase Intent Score", min = INTENT_RANGE[0], max = INTENT_RANGE[1], value = INTENT_RANGE, step = 1),
-    )
+    ),
+    class_="filter-card"
 )
 
 card_mean = ui.card(
@@ -80,10 +190,14 @@ card_superior = ui.card(
 
 
 app_ui = ui.page_fluid(ui.tags.style(CSS),
-                       ui.h2("Chocolate Product comparison"),
+                       ui.tags.style(RADIO_CSS),
+                       ui.tags.style(SLIDER_CSS),
+                       ui.tags.style(SELECTIZE_CSS),
+                       ui.h2("Chocolate Product Comparison Dashboard", style="color: white;"),
                        filter_top, 
                        ui.layout_columns(card_mean, card_topbox,card_descriptors, card_superior, col_widths=(6, 6, 6, 6)),
-                       title="Chocolate Product comparison")
+                       ui.tags.style(TABLE_CSS),
+                       title="Chocolate Product Comparison Dashboard")
 
 def server(input, output, session):
     @reactive.calc
@@ -98,13 +212,18 @@ def server(input, output, session):
         measure = input.measure() #Liking or Intent
         label = MEASURE_LABELS[measure]
         means = a.mean_score(f, measure)
+
+        if measure == "Purchase_Intent":
+            bar_colors = [PRODUCT_COLOURS2[p] for p in means.index]
+        else:
+            bar_colors = [PRODUCT_COLOURS[p] for p in means.index]
         fig, ax = plt.subplots()
-        bars = ax.bar(means.index, means.values, color=[PRODUCT_COLOURS[p] for p in means.index])
+        bars = ax.bar(means.index, means.values, color=bar_colors)
         ax.bar_label(bars, fmt="%.2f", padding=2)
         ax.set_ylim(0, df[measure].max())  # bars start at zero
-        ax.set_xlabel("Product").set_fontsize("9")
-        ax.set_ylabel(f"Average {label}").set_fontsize("9")
-        ax.set_title(f"Average {label} by product").set_fontsize("9")
+        ax.set_xlabel("Product").set_fontsize("10")
+        ax.set_ylabel(f"Average {label}").set_fontsize("10")
+        ax.set_title(f"Average {label} by product").set_fontsize("10")
         return fig
 
     @render.plot
@@ -116,16 +235,16 @@ def server(input, output, session):
         pct = a.top_box_pct(f)
         x, width = np.arange(len(pct)), 0.38
         fig, ax = plt.subplots()
-        for offset, measure, color in [(-width / 2, "Overall_Liking", BLUE),
-                                       (width / 2, "Purchase_Intent", RED)]:
+        for offset, measure, color in [(-width / 2, "Overall_Liking", PURPLE),
+                                       (width / 2, "Purchase_Intent", YELLOW)]:
             bars = ax.bar(x + offset, pct[measure], width, label=measure, color=color)
             ax.bar_label(bars, fmt="%.0f%%", padding=2)
         ax.set_xticks(x, pct.index)
         ax.set_ylim(0, 110)
-        ax.set_xlabel("Product").set_fontsize("9")
-        ax.set_ylabel(f"% of respondents in top box").set_fontsize("9")
+        ax.set_xlabel("Product").set_fontsize("10")
+        ax.set_ylabel(f"% of respondents in top box").set_fontsize("10")
         ax.legend(["Overall Liking", "Purchase Intent"], loc = "upper right")
-        ax.set_title(f"% of respondents in top box by product").set_fontsize("9")
+        ax.set_title(f"% of respondents in top box by product").set_fontsize("10")
         ax.set
 
         return fig
@@ -139,8 +258,8 @@ def server(input, output, session):
         pct = a.descriptor_pct(f)
         pct.columns.name= "Descriptor"
         styled = (pct.style.format("{:.1f}%", na_rep="-")
-                  .background_gradient(cmap="Blues", axis=None, vmin=0, vmax=100))
-        return ui.HTML(styled.set_table_attributes('class="table table-sm"').to_html())
+                  .background_gradient(cmap="Purples", axis=None, vmin=0, vmax=100))
+        return ui.div(ui.HTML(styled.set_table_attributes('class="table table-sm"').to_html()), class_ ="descriptor-wrap")
     
     @render.ui
     def superior_result():
