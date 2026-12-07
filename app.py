@@ -14,7 +14,7 @@ INTENT_RANGE = (int(df["Purchase_Intent"].min()), int(df["Purchase_Intent"].max(
 
 CARD_HEIGHT = "610px"  # fix card size
 PLOT_HEIGHT = "330px"
-PURPLE, PURPLE_LIGHT, YELLOW = "#45256A","#6b3fa0", "#FEB835"
+PURPLE, PURPLE_LIGHT, PURPLE_LIGHT2, YELLOW = "#45256A","#6b3fa0", "#e6dff0", "#FEB835"
 BAR_COLOURS = ["#8769AB", "#45256A", "#1B0634"]
 BAR_COLOURS2 = ["#FFDA96", "#FEB835", "#915E01"]
 PRODUCT_COLOURS = dict(zip(PRODUCTS, BAR_COLOURS))
@@ -72,28 +72,58 @@ SLIDER_CSS = f"""
 }}
 """
 
-RADIO_CSS = """
-:root {
-    --bs-primary: #45256A;
+RADIO_CSS = f"""
+:root {{
+    --bs-primary: {PURPLE};
     --bs-primary-rgb: 69, 37, 106;
-}
+}}
 
 input[type="radio"].form-check-input:checked,
 input[type="checkbox"].form-check-input:checked,
-.shiny-input-container input[type="radio"]:checked {
-    background-color: #45256A ;
-    border-color: #45256A ;
-}
+.shiny-input-container input[type="radio"]:checked {{
+    background-color: {PURPLE} ;
+    border-color: {PURPLE} ;
+}}
 
-.form-check-input:focus {
-    border-color: #45256A ;
+.form-check-input:focus {{
+    border-color: {PURPLE} ;
     box-shadow: 0 0 0 0.25rem rgba(69, 37, 106, 0.35) ;
-}
+}}
 
 input[type="radio"],
-input[type="checkbox"] {
-    accent-color: #45256A;
-}
+input[type="checkbox"] {{
+    accent-color: {PURPLE};
+}}
+"""
+
+SELECTIZE_CSS = f"""
+.selectize-control.multi .selectize-input.focus,
+.selectize-input.focus {{
+    border-color: {PURPLE};
+    box-shadow: 0 0 0 0.25rem rgba(69, 37, 106, 0.25);
+}}
+
+.selectize-control.multi .selectize-input > div.active {{
+    background: {PURPLE};
+    color: white;
+}}
+
+.selectize-control.multi .selectize-input > div {{
+    background: {PURPLE_LIGHT2};
+    color: {PURPLE};
+}}
+
+.selectize-dropdown .active,
+.selectize-dropdown .option:hover,
+.selectize-dropdown .active:not(.selected) {{
+    background-color: {PURPLE_LIGHT2};
+    color: {PURPLE};
+}}
+.selectize-dropdown .selected,
+.selectize-dropdown .active.selected {{
+    background-color: {PURPLE};
+    color: white;
+}}
 """
 
 TABLE_CSS = """
@@ -103,37 +133,6 @@ TABLE_CSS = """
 .descriptor-wrap td { text-align: center; }
 .descriptor-wrap th { text-align: left; }
 """
-
-SELECTIZE_CSS = """
-.selectize-control.multi .selectize-input.focus,
-.selectize-input.focus {
-    border-color: #45256A;
-    box-shadow: 0 0 0 0.25rem rgba(69, 37, 106, 0.25);
-}
-
-.selectize-control.multi .selectize-input > div.active {
-    background: #45256A;
-    color: white;
-}
-
-.selectize-control.multi .selectize-input > div {
-    background: #e6dff0;
-    color: #45256A;
-}
-
-.selectize-dropdown .active,
-.selectize-dropdown .option:hover,
-.selectize-dropdown .active:not(.selected) {
-    background-color: #e6dff0;
-    color: #45256A;
-}
-.selectize-dropdown .selected,
-.selectize-dropdown .active.selected {
-    background-color: #45256A;
-    color: white;
-}
-"""
-
 
 def empty_figure(message=a.EMPTY_MSG):
     fig, ax = plt.subplots()
